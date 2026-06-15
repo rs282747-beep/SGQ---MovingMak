@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGQ — Moving Mak Engenharia de Automação</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f8f6;--bg3:#f2f1ee;
+  --text:#1a1a18;--text2:#5a5a56;--text3:#9a9990;
+  --border:#e4e3de;--border2:#d0cfc8;
+  --purple:#534AB7;--purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --green:#0F6E56;--green-light:#EAF3DE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --blue:#185FA5;--blue-light:#E6F1FB;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg3);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:224px;min-width:224px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.logo{padding:16px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:14px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);padding:14px 16px 4px;text-transform:uppercase;letter-spacing:.06em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:13px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--purple-light);color:var(--purple-dark);border-left-color:var(--purple);font-weight:500}
+.nav-item i{font-size:15px;width:16px;flex-shrink:0}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;background:var(--bg3)}
+.topbar{padding:14px 24px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.btn{padding:7px 13px;font-size:12px;font-weight:500;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-primary:hover{background:var(--purple-dark)}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-danger{color:var(--red);border-color:#F7C1C1}
+.btn-danger:hover{background:var(--red-light)}
+.content{padding:24px;flex:1}
+.screen{display:none}
+.screen.active{display:block}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:14px 16px}
+.metric-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.metric-value{font-size:24px;font-weight:600;color:var(--text)}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.section-title{font-size:12px;font-weight:600;color:var(--text2);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500}
+.badge-purple{background:var(--purple-light);color:var(--purple-dark)}
+.badge-green{background:var(--green-light);color:#085041}
+.badge-amber{background:var(--amber-light);color:#633806}
+.badge-red{background:var(--red-light);color:#791F1F}
+.badge-blue{background:var(--blue-light);color:#0C447C}
+.badge-gray{background:#f1f0ec;color:#444}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.alert i{flex-shrink:0;margin-top:1px}
+.alert-info{background:var(--blue-light);color:#0C447C;border:1px solid #B5D4F4}
+.alert-warn{background:var(--amber-light);color:#633806;border:1px solid #FAC775}
+.alert-danger{background:var(--red-light);color:#791F1F;border:1px solid #F7C1C1}
+.form-group{margin-bottom:13px}
+.form-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.req{color:#D85A30}
+.form-control{width:100%;padding:8px 10px;font-size:13px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;transition:border-color .12s}
+.form-control:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(83,74,183,.1)}
+.form-control[readonly]{background:var(--bg2);color:var(--text3)}
+textarea.form-control{resize:vertical;min-height:72px}
+.table-list{width:100%;border-collapse:collapse;font-size:13px}
+.table-list th{font-size:10px;font-weight:600;color:var(--text3);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em}
+.table-list td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.table-list tr:last-child td{border-bottom:none}
+.table-list tr:hover td{background:var(--bg2)}
+.table-list input,.table-list select{font-size:12px;padding:5px 7px;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit;width:100%}
+.table-list input:focus,.table-list select:focus{outline:none;border-color:var(--purple)}
+.flow-bar{display:flex;align-items:center;gap:0;overflow-x:auto;padding:4px 0 12px;margin-bottom:16px}
+.flow-step-box{padding:9px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid transparent;transition:all .15s;text-align:center}
+.flow-step-box small{display:block;font-weight:400;font-size:10px;margin-top:2px;opacity:.8}
+.flow-step-box.done{background:var(--green-light);color:#085041;border-color:#C0DD97}
+.flow-step-box.active{background:var(--purple-light);color:var(--purple-dark);border-color:#AFA9EC}
+.flow-step-box.pending{background:var(--bg2);color:var(--text3);border-color:var(--border)}
+.flow-arrow{color:var(--text3);padding:0 7px;font-size:13px;flex-shrink:0}
+.inline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.check-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.check-label{flex:1;font-size:13px}
+.check-group{display:flex;gap:12px;flex-shrink:0}
+.check-opt{display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}
+.check-opt input{accent-color:var(--purple)}
+.check-date{display:flex;gap:6px;flex-shrink:0}
+.check-date input[type=date],.check-date input[type=text]{font-size:11px;padding:4px 7px;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit}
+.check-date input[type=date]{width:120px}
+.check-date input[type=text]{width:100px}
+.trace-grid{display:grid;grid-template-columns:1fr 60px 60px 110px 110px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);align-items:center}
+.trace-grid.header{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.trace-grid input{font-size:12px;padding:5px 7px;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit;width:100%}
+.risk-row{display:grid;grid-template-columns:1fr 80px 80px 80px 110px;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);align-items:center;font-size:13px}
+.risk-row.header{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.risk-row input{font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text);width:100%;font-family:inherit}
+.pxi{font-weight:600;font-size:13px}
+.pxi.low{color:var(--green)}
+.pxi.mid{color:var(--amber)}
+.pxi.high{color:var(--red)}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.tag-readonly{display:inline-flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:11px;color:var(--text2)}
+@media print{.sidebar,.topbar{display:none}.main{overflow:visible}.content{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-name">Moving Mak</div>
+    <div class="logo-sub">Sistema de Gestão da Qualidade</div>
+  </div>
+  <div class="nav-section">Visão geral</div>
+  <div class="nav-item active" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+  <div class="nav-section">Fluxo de produção</div>
+  <div class="nav-item" onclick="go('recebimento',this)"><i class="ti ti-package-import"></i> Recebimento MP</div>
+  <div class="nav-item" onclick="go('almoxarifado',this)"><i class="ti ti-building-warehouse"></i> Almoxarifado</div>
+  <div class="nav-item" onclick="go('ordemproducao',this)"><i class="ti ti-clipboard-list"></i> Ordem de Produção</div>
+  <div class="nav-item" onclick="go('checklist',this)"><i class="ti ti-list-check"></i> Check-List Produção</div>
+  <div class="nav-item" onclick="go('historico',this)"><i class="ti ti-file-description"></i> Registro Histórico</div>
+  <div class="nav-section">Qualidade</div>
+  <div class="nav-item" onclick="go('naoconformidade',this)"><i class="ti ti-alert-triangle"></i> Não Conformidade</div>
+  <div class="nav-item" onclick="go('reclamacoes',this)"><i class="ti ti-message-report"></i> Reclamações</div>
+  <div class="nav-item" onclick="go('assistencia',this)"><i class="ti ti-tool"></i> Assistência Técnica</div>
+  <div class="nav-item" onclick="go('risco',this)"><i class="ti ti-shield-check"></i> Identificação de Risco</div>
+  <div class="nav-section">Suprimentos</div>
+  <div class="nav-item" onclick="go('fornecedores',this)"><i class="ti ti-truck"></i> Avaliação Fornecedores</div>
+  <div class="nav-section">Ambiente</div>
+  <div class="nav-item" onclick="go('ambiental',this)"><i class="ti ti-leaf"></i> Controle Ambiental</div>
+</aside>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="s-dashboard" class="screen active">
+<div class="topbar"><div><div class="topbar-title">Dashboard</div><div class="topbar-sub">Moving Mak Engenharia de Automação — SGQ MQ-001</div></div></div>
+<div class="content">
+  <div class="alert alert-info"><i class="ti ti-info-circle"></i> Sistema integrado conforme Manual de Qualidade MQ-001 Rev. 003. Responsável legal: Juliano Boschetti.</div>
+  <div class="grid-4">
+    <div class="metric"><div class="metric-label">Ordens em aberto</div><div class="metric-value">3</div><div class="metric-sub">PRO-001</div></div>
+    <div class="metric"><div class="metric-label">NCs abertas</div><div class="metric-value">1</div><div class="metric-sub">SGQ-004</div></div>
+    <div class="metric"><div class="metric-label">Reclamações</div><div class="metric-value">0</div><div class="metric-sub">COM-002</div></div>
+    <div class="metric"><div class="metric-label">Fornecedores ativos</div><div class="metric-value">7</div><div class="metric-sub">SUP-004</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-git-branch"></i> Fluxo de processo — clique para acessar cada etapa</div>
+    <div class="flow-bar">
+      <div class="flow-step-box done" onclick="goName('recebimento')"><i class="ti ti-package-import"></i> Recebimento MP<small>SUP-002 · IT-003</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step-box done" onclick="goName('almoxarifado')"><i class="ti ti-building-warehouse"></i> Almoxarifado<small>IT-004</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step-box active" onclick="goName('ordemproducao')"><i class="ti ti-clipboard-list"></i> Ordem de Produção<small>PRO-001 · IT-007</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step-box pending" onclick="goName('checklist')"><i class="ti ti-list-check"></i> Check-List<small>PRO-002 · IT-005</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step-box pending" onclick="goName('historico')"><i class="ti ti-file-description"></i> Reg. Histórico<small>PRO-003</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step-box pending"><i class="ti ti-truck-delivery"></i> Expedição<small>Nota Fiscal</small></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clipboard-list"></i> Ordens recentes</div>
+      <table class="table-list">
+        <tr><th>Nº Ordem</th><th>Produto</th><th>Status</th></tr>
+        <tr><td>2024-001</td><td>Elevador Móvel</td><td><span class="badge badge-amber">Em produção</span></td></tr>
+        <tr><td>2024-002</td><td>Maca Elétrica</td><td><span class="badge badge-green">Concluído</span></td></tr>
+        <tr><td>2024-003</td><td>Elevador Móvel</td><td><span class="badge badge-gray">Aguardando</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-alert-triangle"></i> Não conformidades</div>
+      <table class="table-list">
+        <tr><th>Nº NC</th><th>Origem</th><th>Status</th></tr>
+        <tr><td>NC-001</td><td>Fornecedor</td><td><span class="badge badge-amber">Em análise</span></td></tr>
+        <tr><td>NC-002</td><td>Produto NC</td><td><span class="badge badge-green">Encerrada</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- RECEBIMENTO -->
+<div id="s-recebimento" class="screen">
+<div class="topbar"><div><div class="topbar-title">Recebimento de Matéria-Prima</div><div class="topbar-sub">SUP-002 · Instrução IT-003 · Rev. 001</div></div><div style="display:flex;gap:8px"><button class="btn btn-danger" onclick="goName('naoconformidade')"><i class="ti ti-alert-triangle"></i> Abrir NC</button><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div></div>
+<div class="content">
+  <div class="alert alert-info"><i class="ti ti-info-circle"></i> Conforme IT-003: compare a MP com o pedido de compra antes de preencher. Se houver não conformidade, abra uma NC (SGQ-002) em vez de registrar o item.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação — SUP-002</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Fornecedor <span class="req">*</span></label><input class="form-control" placeholder="Razão social conforme nota fiscal"></div>
+      <div class="form-group"><label class="form-label">Nota fiscal <span class="req">*</span></label><input class="form-control" placeholder="Número da NF de recebimento"></div>
+      <div class="form-group"><label class="form-label">Pedido de compra</label><input class="form-control" placeholder="Número do pedido emitido pela Moving Mak"></div>
+      <div class="form-group"><label class="form-label">Transportadora</label><input class="form-control" placeholder="Empresa que entregou a mercadoria"></div>
+      <div class="form-group"><label class="form-label">Data de recebimento <span class="req">*</span></label><input type="date" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Conhecimento de frete</label><input class="form-control" placeholder="Número CTE"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-clipboard-check"></i> Avaliação de conformidade dos itens</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Item</th><th>Descrição</th><th>Controle dimensional</th><th>Conformidade material</th><th>Observação</th></tr>
+      <tr><td>1</td><td><input placeholder="Descrição do item conforme NF"></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><input placeholder="Observação"></td></tr>
+      <tr><td>2</td><td><input placeholder="Descrição do item conforme NF"></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><input placeholder="Observação"></td></tr>
+      <tr><td>3</td><td><input placeholder="Descrição do item conforme NF"></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><input placeholder="Observação"></td></tr>
+      <tr><td>4</td><td><input placeholder="Descrição do item conforme NF"></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><input placeholder="Observação"></td></tr>
+      <tr><td>5</td><td><input placeholder="Descrição do item conforme NF"></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><select><option>— selecione</option><option>Conforme</option><option>Não conforme</option></select></td><td><input placeholder="Observação"></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-writing"></i> Aprovação</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável pelo recebimento <span class="req">*</span></label><input class="form-control" placeholder="Nome do responsável técnico"></div>
+      <div class="form-group"><label class="form-label">Data <span class="req">*</span></label><input type="date" class="form-control"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-success" onclick="goName('almoxarifado')"><i class="ti ti-arrow-right"></i> Avançar para Almoxarifado</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ALMOXARIFADO -->
+<div id="s-almoxarifado" class="screen">
+<div class="topbar"><div><div class="topbar-title">Almoxarifado de Matéria-Prima</div><div class="topbar-sub">IT-004 · Rev. 001 — Controle de materiais críticos</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="alert alert-info"><i class="ti ti-info-circle"></i> Conforme IT-004: materiais críticos recebem etiqueta com NF, fornecedor e código do item (DES-004). Esses dados alimentam a rastreabilidade na PRO-001. Controle de estoque é manual.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-link"></i> Dados herdados do Recebimento (SUP-002)</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Fornecedor</label><input class="form-control" value="Preenchido automaticamente do Recebimento" readonly></div>
+      <div class="form-group"><label class="form-label">Nota fiscal</label><input class="form-control" value="Preenchido automaticamente do Recebimento" readonly></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-tag"></i> Registro de materiais críticos para estoque</div>
+    <div class="alert alert-warn" style="margin-bottom:12px"><i class="ti ti-alert-circle"></i> Materiais críticos: atuadores, caixas de comando, controles, rodízios, tubos, chapas e materiais usinados. Parafusos, tampas, consumíveis e embalagens não são registrados.</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Código do item</th><th>Descrição</th><th>Qtd.</th><th>Lote / Serial</th><th>NF / Pedido</th><th>Fornecedor</th><th>Localização</th></tr>
+      <tr><td><input placeholder="Código"></td><td><input placeholder="Descrição"></td><td><input placeholder="Qtd" style="width:50px"></td><td><input placeholder="Lote/SN"></td><td><input placeholder="NF"></td><td><input placeholder="Fornecedor"></td><td><input placeholder="Local"></td></tr>
+      <tr><td><input placeholder="Código"></td><td><input placeholder="Descrição"></td><td><input placeholder="Qtd" style="width:50px"></td><td><input placeholder="Lote/SN"></td><td><input placeholder="NF"></td><td><input placeholder="Fornecedor"></td><td><input placeholder="Local"></td></tr>
+      <tr><td><input placeholder="Código"></td><td><input placeholder="Descrição"></td><td><input placeholder="Qtd" style="width:50px"></td><td><input placeholder="Lote/SN"></td><td><input placeholder="NF"></td><td><input placeholder="Fornecedor"></td><td><input placeholder="Local"></td></tr>
+      <tr><td><input placeholder="Código"></td><td><input placeholder="Descrição"></td><td><input placeholder="Qtd" style="width:50px"></td><td><input placeholder="Lote/SN"></td><td><input placeholder="NF"></td><td><input placeholder="Fornecedor"></td><td><input placeholder="Local"></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-writing"></i> Responsável</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável <span class="req">*</span></label><input class="form-control" placeholder="Responsável técnico ou representante legal"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-success" onclick="goName('ordemproducao')"><i class="ti ti-arrow-right"></i> Avançar para Ordem de Produção</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ORDEM DE PRODUÇÃO -->
+<div id="s-ordemproducao" class="screen">
+<div class="topbar"><div><div class="topbar-title">Ordem de Produção</div><div class="topbar-sub">PRO-001 · Instrução IT-007 · Rev. 001</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="alert alert-info"><i class="ti ti-info-circle"></i> Conforme IT-007: a ordem inicia o processo. Cada ordem tem número exclusivo. Registre todos os Elementos de Máquina para garantir rastreabilidade completa.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Cabeçalho — PRO-001</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Nº da Ordem <span class="req">*</span></label><input class="form-control" placeholder="Ex: 2024-003"></div>
+      <div class="form-group"><label class="form-label">Data da ordem <span class="req">*</span></label><input type="date" class="form-control"></div>
+    </div>
+    <div class="section-title" style="margin-top:8px"><i class="ti ti-user"></i> Identificação do cliente</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Cliente <span class="req">*</span></label><input class="form-control" placeholder="Nome completo"></div>
+      <div class="form-group"><label class="form-label">E-mail</label><input class="form-control" type="email" placeholder="email@cliente.com"></div>
+      <div class="form-group"><label class="form-label">Telefone</label><input class="form-control" placeholder="(xx) xxxxx-xxxx"></div>
+      <div class="form-group"><label class="form-label">Estado / CEP</label><input class="form-control" placeholder="UF — 00000-000"></div>
+      <div class="form-group"><label class="form-label">Endereço</label><input class="form-control" placeholder="Endereço completo"></div>
+    </div>
+    <div class="section-title" style="margin-top:8px"><i class="ti ti-shopping-cart"></i> Venda</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Proposta Nº <span class="req">*</span></label><input class="form-control" placeholder="Número da proposta de venda"></div>
+      <div class="form-group"><label class="form-label">Código do produto <span class="req">*</span></label><input class="form-control" placeholder="Conforme tabela de seleção"></div>
+      <div class="form-group"><label class="form-label">Descrição do produto <span class="req">*</span></label><input class="form-control" placeholder="Narrativa conforme código do produto"></div>
+      <div class="form-group"><label class="form-label">Nº serial</label><input class="form-control" placeholder="Gerado ao encerrar o check-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-file-text"></i> Escopo e observações</div>
+    <div class="form-group"><label class="form-label">Descrição do escopo</label><textarea class="form-control" rows="4" placeholder="Detalhe características, opcionais, especificações construtivas..."></textarea></div>
+    <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" rows="2" placeholder="Observações pertinentes à ordem de produção"></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-git-branch"></i> Elementos de máquina — rastreabilidade</div>
+    <div class="alert alert-warn" style="margin-bottom:12px"><i class="ti ti-alert-circle"></i> Registre código, quantidade, lote/SN, NF/Pedido e fornecedor de cada componente crítico. Dados de componentes de montagem mecânica podem conter apenas pedido/NF.</div>
+    <div class="trace-grid header"><span>Código</span><span>Qtd.</span><span>Unid.</span><span>Lote/Serial</span><span>NF/Pedido</span><span>Fornecedor</span></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+    <div class="trace-grid"><input placeholder="Código"><input placeholder="Qtd"><input placeholder="un"><input placeholder="Lote ou SN"><input placeholder="NF/Pedido"><input placeholder="Fornecedor"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-writing"></i> Aprovação e encerramento</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável técnico <span class="req">*</span></label><input class="form-control" placeholder="Nome do responsável"></div>
+      <div class="form-group"><label class="form-label">Data de aprovação</label><input type="date" class="form-control"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Observações finais de produção</label><textarea class="form-control" rows="2" placeholder="Eventuais observações levantadas na produção do equipamento"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-success" onclick="goName('checklist')"><i class="ti ti-arrow-right"></i> Abrir Check-List de Produção</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CHECK-LIST -->
+<div id="s-checklist" class="screen">
+<div class="topbar"><div><div class="topbar-title">Check-List de Produção</div><div class="topbar-sub">PRO-002 · Instrução IT-005 · Rev. 001</div></div><div style="display:flex;gap:8px"><button class="btn btn-danger" onclick="goName('naoconformidade')"><i class="ti ti-alert-triangle"></i> Abrir NC</button><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div></div>
+<div class="content">
+  <div class="alert alert-danger"><i class="ti ti-alert-triangle"></i> Conforme IT-005: preencha data e responsável somente após confirmar cada item. Item não conforme → abra NC (SGQ-002) e interrompa a produção. Produto liberado apenas com conformidade total.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Ordem de produção <span class="req">*</span></label><input class="form-control" placeholder="Nº da ordem"></div>
+      <div class="form-group"><label class="form-label">Código do produto <span class="req">*</span></label><input class="form-control" placeholder="Código"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Nº de série</label><input class="form-control" placeholder="AAAA-MM-DD-NNN"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-tool"></i> Produção mecânica</div>
+    <div id="mec-items"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-bolt"></i> Produção elétrica</div>
+    <div id="ele-items"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-box"></i> Produção — montagem</div>
+    <div id="mon-items"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-hash"></i> Número serial e encerramento</div>
+    <div class="alert alert-info" style="margin-bottom:12px"><i class="ti ti-info-circle"></i> Formato: AAAA-MM-DD-NNN (ex: 2024-06-14-001). Preencher apenas após todos os itens do check-list estarem conformes.</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Número serial <span class="req">*</span></label><input class="form-control" placeholder="AAAA-MM-DD-NNN"></div>
+      <div class="form-group"><label class="form-label">Responsável <span class="req">*</span></label><input class="form-control" placeholder="Nome do responsável"></div>
+      <div class="form-group"><label class="form-label">Data de encerramento</label><input type="date" class="form-control"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" rows="2" placeholder="Observações finais do check-list"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-success" onclick="goName('historico')"><i class="ti ti-arrow-right"></i> Gerar Registro Histórico</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- HISTÓRICO -->
+<div id="s-historico" class="screen">
+<div class="topbar"><div><div class="topbar-title">Registro Histórico de Produto</div><div class="topbar-sub">PRO-003 · Instrução IT-007 · Rev. 000</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Referência</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Identificação do produto</label><input class="form-control" placeholder="Nome e código do produto"></div>
+      <div class="form-group"><label class="form-label">Quantidade</label><input class="form-control" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Série/Lote</label><input class="form-control" placeholder="Número serial"></div>
+      <div class="form-group"><label class="form-label">Ordem de Produção (PRO-001)</label><input class="form-control" placeholder="Nº da ordem"></div>
+      <div class="form-group"><label class="form-label">Check-List (PRO-002)</label><input class="form-control" placeholder="Referência do check-list"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-checklist"></i> Componentes utilizados</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Mecânicos</label><input class="form-control" placeholder="Descrever componentes mecânicos"></div>
+      <div class="form-group"><label class="form-label">Elétricos</label><input class="form-control" placeholder="Descrever componentes elétricos"></div>
+      <div class="form-group"><label class="form-label">Rótulos de identificação</label><input class="form-control" placeholder="Descrever rótulos utilizados"></div>
+      <div class="form-group"><label class="form-label">Manuais</label><input class="form-control" placeholder="Manuais incluídos no produto"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-clock"></i> Processo de fabricação</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Operação</th><th>Início</th><th>Término</th><th>Operador</th></tr>
+      <tr><td>Montagem mecânica</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Montagem elétrica</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Pintura</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Regulagem</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Ensaios</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Rotulagem</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Documentação e manuais</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td>Embalagem</td><td><input type="date"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-clipboard-check"></i> Aprovação final da inspeção</div>
+    <div style="display:flex;gap:16px;margin-bottom:14px">
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="radio" name="aprov"> Aprovado</label>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="radio" name="aprov"> Reprovado</label>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="radio" name="aprov"> Aprovado parcialmente</label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Aprovados</label><input class="form-control" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Reprovados</label><input class="form-control" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Responsável pela inspeção</label><input class="form-control" placeholder="Nome — dd/mm/aaaa"></div>
+    </div>
+    <hr class="divider">
+    <div class="section-title"><i class="ti ti-send"></i> Liberação para estoque e comercialização</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Status</label><select class="form-control"><option>Aprovado</option><option>Reprovado</option></select></div>
+      <div class="form-group"><label class="form-label">Quantidade liberada</label><input class="form-control" type="number" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Liberado por / Data</label><input class="form-control" placeholder="Nome — dd/mm/aaaa"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" rows="2" placeholder="Providências para itens não conformes..."></textarea></div>
+  </div>
+</div>
+</div>
+
+<!-- NÃO CONFORMIDADE -->
+<div id="s-naoconformidade" class="screen">
+<div class="topbar"><div><div class="topbar-title">Registro de Não Conformidade</div><div class="topbar-sub">SGQ-004 · Instrução SGQ-002 · Rev. 001</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar NC</button></div>
+<div class="content">
+  <div class="alert alert-danger"><i class="ti ti-alert-triangle"></i> Conforme SGQ-002: peça/componente não conforme recebe etiqueta "Não Conforme" e fica segregada. Produção interrompida até solução da ação corretiva.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação — SGQ-004</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Nº da NC <span class="req">*</span></label><input class="form-control" placeholder="NC-001"></div>
+      <div class="form-group"><label class="form-label">Data de abertura</label><input type="date" class="form-control"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Emitente</label><input class="form-control" value="Moving Mak Engenharia de Automação" readonly></div>
+    <div class="form-group"><label class="form-label">Origem</label>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:6px">
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Produto NC</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Fornecedor</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Cliente</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Auditoria interna</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Auditoria externa</label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox"> Interno</label>
+      </div>
+    </div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Cliente / Fornecedor</label><input class="form-control" placeholder="Nome"></div>
+      <div class="form-group"><label class="form-label">Nota fiscal</label><input class="form-control" placeholder="NF relacionada"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Identificação da não conformidade <span class="req">*</span></label><textarea class="form-control" rows="3" placeholder="Descreva a não conformidade..."></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-dots"></i> Análise de causa raiz (6M)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Meio de medição</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+      <div class="form-group"><label class="form-label">Máquina/Equipamento</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+      <div class="form-group"><label class="form-label">Método</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+      <div class="form-group"><label class="form-label">Matéria-prima</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+      <div class="form-group"><label class="form-label">Mão de obra</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+      <div class="form-group"><label class="form-label">Meio ambiente</label><textarea class="form-control" rows="2" placeholder="Observações..."></textarea></div>
+    </div>
+    <div class="form-group"><label class="form-label">Causa raiz identificada</label><textarea class="form-control" rows="2" placeholder="Descreva a causa raiz..."></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-checklist"></i> Plano de ação</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>#</th><th>Ação</th><th>Custo (R$)</th><th>Responsável</th><th>Prazo</th><th>Concluído em</th></tr>
+      <tr><td>1</td><td><input placeholder="Ação"></td><td><input placeholder="R$"></td><td><input placeholder="Nome"></td><td><input type="date"></td><td><input type="date"></td></tr>
+      <tr><td>2</td><td><input placeholder="Ação"></td><td><input placeholder="R$"></td><td><input placeholder="Nome"></td><td><input type="date"></td><td><input type="date"></td></tr>
+      <tr><td>3</td><td><input placeholder="Ação"></td><td><input placeholder="R$"></td><td><input placeholder="Nome"></td><td><input type="date"></td><td><input type="date"></td></tr>
+      <tr><td>4</td><td><input placeholder="Ação"></td><td><input placeholder="R$"></td><td><input placeholder="Nome"></td><td><input type="date"></td><td><input type="date"></td></tr>
+    </table></div>
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Eficácia das ações / Observação</label><textarea class="form-control" rows="2" placeholder="Resultado e observações após implementação..."></textarea></div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável pela análise</label><input class="form-control" placeholder="Nome do responsável"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- RECLAMAÇÕES -->
+<div id="s-reclamacoes" class="screen">
+<div class="topbar"><div><div class="topbar-title">Gerenciamento de Reclamações</div><div class="topbar-sub">COM-002 · Instrução IT-009 · Rev. 001</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="alert alert-warn"><i class="ti ti-alert-circle"></i> Conforme IT-009: prioridade para ameaças à saúde pública ou óbito. Registros armazenados por 5 anos (SGQ-003). Se necessário, abrir assistência técnica COM-001.</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação — COM-002</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Nº da reclamação</label><input class="form-control" placeholder="Sequencial"></div>
+      <div class="form-group"><label class="form-label">Data da reclamação</label><input type="date" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Data de retorno da investigação</label><input type="date" class="form-control"></div>
+    </div>
+    <div class="section-title"><i class="ti ti-user"></i> Cliente</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Cliente</label><input class="form-control" placeholder="Nome completo"></div>
+      <div class="form-group"><label class="form-label">E-mail</label><input class="form-control" placeholder="email@cliente.com"></div>
+      <div class="form-group"><label class="form-label">Estado / CEP</label><input class="form-control" placeholder="UF — 00000-000"></div>
+      <div class="form-group"><label class="form-label">Contato / Tel.</label><input class="form-control" placeholder="(xx) xxxxx-xxxx"></div>
+    </div>
+    <div class="section-title"><i class="ti ti-shopping-cart"></i> Venda</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Proposta Nº</label><input class="form-control" placeholder="Número da proposta"></div>
+      <div class="form-group"><label class="form-label">Código do produto</label><input class="form-control" placeholder="Código"></div>
+      <div class="form-group"><label class="form-label">Nº serial do produto</label><input class="form-control" placeholder="Número de série"></div>
+      <div class="form-group"><label class="form-label">Nota fiscal</label><input class="form-control" placeholder="NF de venda"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Natureza da reclamação</label>
+      <select class="form-control"><option>Queixa técnica</option><option>Evento adverso grave</option><option>Evento adverso não grave</option><option>Séria ameaça à saúde pública</option><option>Falsificação</option><option>Alerta</option><option>Ação de campo</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Descrição da reclamação <span class="req">*</span></label><textarea class="form-control" rows="3" placeholder="Conforme palavras do cliente..."></textarea></div>
+    <div class="form-group"><label class="form-label">Investigação da Moving Mak</label><textarea class="form-control" rows="3" placeholder="Etapas de investigação realizadas..."></textarea></div>
+    <div class="form-group"><label class="form-label">Avaliação final</label><textarea class="form-control" rows="2" placeholder="Posicionamento final após investigação..."></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-checklist"></i> Ações tomadas</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Ação</th><th>Prazo</th><th>Responsável</th></tr>
+      <tr><td><input placeholder="Descrever ação"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td><input placeholder="Descrever ação"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+      <tr><td><input placeholder="Descrever ação"></td><td><input type="date"></td><td><input placeholder="Nome"></td></tr>
+    </table></div>
+    <div class="inline-grid" style="margin-top:12px">
+      <div class="form-group"><label class="form-label">Responsável técnico</label><input class="form-control" placeholder="Nome do responsável"></div>
+      <div class="form-group"><label class="form-label">Data de aprovação</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ASSISTÊNCIA TÉCNICA -->
+<div id="s-assistencia" class="screen">
+<div class="topbar"><div><div class="topbar-title">Formulário de Assistência Técnica</div><div class="topbar-sub">COM-001 · Rev. 001</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação — COM-001</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Nº do atendimento</label><input class="form-control" placeholder="Sequencial"></div>
+      <div class="form-group"><label class="form-label">Registro da venda</label><input class="form-control" placeholder="Referência da venda"></div>
+      <div class="form-group"><label class="form-label">Cliente <span class="req">*</span></label><input class="form-control" placeholder="Nome do cliente"></div>
+      <div class="form-group"><label class="form-label">Telefone</label><input class="form-control" placeholder="(xx) xxxxx-xxxx"></div>
+      <div class="form-group"><label class="form-label">E-mail</label><input class="form-control" placeholder="email@cliente.com"></div>
+      <div class="form-group"><label class="form-label">Nº de série <span class="req">*</span></label><input class="form-control" placeholder="Número de série do produto"></div>
+      <div class="form-group"><label class="form-label">Data de venda</label><input type="date" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Início da garantia / Término</label><input class="form-control" placeholder="dd/mm/aaaa — dd/mm/aaaa"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-report"></i> Relatório de atendimento</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Item</th><th>Descrição do problema apresentado</th></tr>
+      <tr><td>1</td><td><textarea class="form-control" rows="2" placeholder="Descreva o problema..."></textarea></td></tr>
+      <tr><td>2</td><td><textarea class="form-control" rows="2" placeholder="Descreva o problema..."></textarea></td></tr>
+      <tr><td>3</td><td><textarea class="form-control" rows="2" placeholder="Descreva o problema..."></textarea></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-tool"></i> Resumo da assistência técnica</div>
+    <div style="overflow-x:auto"><table class="table-list">
+      <tr><th>Item</th><th>Descrição do serviço realizado</th></tr>
+      <tr><td>1</td><td><textarea class="form-control" rows="2" placeholder="Descreva o serviço..."></textarea></td></tr>
+      <tr><td>2</td><td><textarea class="form-control" rows="2" placeholder="Descreva o serviço..."></textarea></td></tr>
+      <tr><td>3</td><td><textarea class="form-control" rows="2" placeholder="Descreva o serviço..."></textarea></td></tr>
+    </table></div>
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Observações</label><textarea class="form-control" rows="2" placeholder="Observações adicionais..."></textarea></div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável pelo atendimento</label><input class="form-control" placeholder="Nome do responsável"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- RISCO -->
+<div id="s-risco" class="screen">
+<div class="topbar"><div><div class="topbar-title">Identificação de Risco</div><div class="topbar-sub">SGQ-006 · Rev. 001 — Análise qualitativa P × I</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-package"></i> Riscos do produto — SGQ-006</div>
+    <div id="risk-produto"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-settings"></i> Riscos do processo</div>
+    <div id="risk-processo"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-writing"></i> Aprovação</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável legal</label><input class="form-control" value="Juliano Boschetti" readonly></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FORNECEDORES -->
+<div id="s-fornecedores" class="screen">
+<div class="topbar"><div><div class="topbar-title">Avaliação de Fornecedores</div><div class="topbar-sub">SUP-004 · Rev. 001</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-id-badge"></i> Identificação do fornecedor — SUP-004</div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Razão social <span class="req">*</span></label><input class="form-control" placeholder="Razão social do fornecedor"></div>
+      <div class="form-group"><label class="form-label">CNPJ</label><input class="form-control" placeholder="00.000.000/0001-00"></div>
+      <div class="form-group"><label class="form-label">E-mail</label><input class="form-control" placeholder="email@fornecedor.com"></div>
+      <div class="form-group"><label class="form-label">Contato / Telefone</label><input class="form-control" placeholder="Nome — (xx) xxxxx-xxxx"></div>
+      <div class="form-group"><label class="form-label">Endereço</label><input class="form-control" placeholder="Endereço completo"></div>
+      <div class="form-group"><label class="form-label">Estado / CEP</label><input class="form-control" placeholder="UF — 00000-000"></div>
+      <div class="form-group"><label class="form-label">Natureza do fornecimento</label><input class="form-control" placeholder="Tipo de produto/serviço fornecido"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar"></i> Avaliação — 1 Baixo | 2 Médio | 3 Alto | 4 Muito Alto</div>
+    <table class="table-list">
+      <tr><th>Critério</th><th style="width:160px">Peso atribuído</th></tr>
+      <tr><td>Qualidade do produto</td><td><select class="form-control"><option>1 — Baixo</option><option>2 — Médio</option><option selected>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Peso do fornecedor no produto</td><td><select class="form-control"><option>1 — Baixo</option><option>2 — Médio</option><option selected>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Prazo de entrega</td><td><select class="form-control"><option>1 — Baixo</option><option selected>2 — Médio</option><option>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Flexibilidade</td><td><select class="form-control"><option>1 — Baixo</option><option selected>2 — Médio</option><option>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Preço</td><td><select class="form-control"><option>1 — Baixo</option><option selected>2 — Médio</option><option>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Reputação</td><td><select class="form-control"><option>1 — Baixo</option><option>2 — Médio</option><option selected>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Facilidade de pagamento</td><td><select class="form-control"><option>1 — Baixo</option><option selected>2 — Médio</option><option>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+      <tr><td>Suporte pós-vendas</td><td><select class="form-control"><option>1 — Baixo</option><option>2 — Médio</option><option selected>3 — Alto</option><option>4 — Muito Alto</option></select></td></tr>
+    </table>
+    <div class="form-group" style="margin-top:14px"><label class="form-label">Parecer final</label><textarea class="form-control" rows="3" placeholder="Registre o parecer sobre este fornecedor..."></textarea></div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Aprovado por</label><input class="form-control" placeholder="Nome do aprovador"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- AMBIENTAL -->
+<div id="s-ambiental" class="screen">
+<div class="topbar"><div><div class="topbar-title">Controle Ambiental</div><div class="topbar-sub">PRO-004 · Instrução IT-013 · Rev. 000</div></div><button class="btn btn-primary" onclick="salvar()"><i class="ti ti-device-floppy"></i> Salvar</button></div>
+<div class="content">
+  <div class="alert alert-info"><i class="ti ti-info-circle"></i> Conforme IT-013: registre apenas serviços contratados formalmente. Limpeza cotidiana não é registrada. Laudos das empresas contratadas ficam em arquivo físico.</div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-bug"></i> Controle de pragas — dedetização</div>
+    <table class="table-list">
+      <tr><th>Empresa executora</th><th>Tipo de serviço</th><th>Data</th></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-droplet"></i> Limpeza da caixa d'água</div>
+    <table class="table-list">
+      <tr><th>Empresa executora</th><th>Tipo de serviço</th><th>Data</th></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-wash"></i> Limpeza do ambiente</div>
+    <table class="table-list">
+      <tr><th>Empresa executora</th><th>Tipo de serviço</th><th>Data</th></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+      <tr><td><input placeholder="Nome da empresa"></td><td><input placeholder="Tipo de serviço"></td><td><input type="date"></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" rows="3" placeholder="Situações não cotidianas que necessitem registro..."></textarea></div>
+    <div class="inline-grid">
+      <div class="form-group"><label class="form-label">Responsável</label><input class="form-control" placeholder="Nome do responsável técnico"></div>
+      <div class="form-group"><label class="form-label">Data</label><input type="date" class="form-control"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+function go(name,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  if(el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active')}
+}
+function goName(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+name+"'")){n.classList.add('active')}else{n.classList.remove('active')}
+  });
+}
+function salvar(){alert('Dados salvos com sucesso!\n\n(Nesta versão estática os dados não são persistidos. Para armazenamento real, integre com um backend.)');}
+
+var mecItems=[
+  {l:'Aquisições',h:'Confirmar que todas as peças foram compradas ou separadas no almoxarifado'},
+  {l:'Controle dimensional',h:'Confirmar dimensões de projeto com as peças disponíveis para montagem'},
+  {l:'Pintura',h:'Verificar homogeneidade, sem arranhões e com bom acabamento superficial'},
+  {l:'Forração (macas)',h:'Verificar cor, acabamento, isento de falhas ou rasgos'},
+  {l:'Regulagem',h:'Validar regulagem do conjunto mecânico'},
+  {l:'Lubrificação',h:'Confirmar lubrificação correta das peças móveis'},
+  {l:'Validação mecânica',h:'Testes de movimentação e conformidade dos itens mecânicos'}
+];
+var eleItems=[
+  {l:'Ensaios elétricos de cabos e peças',h:'Realizar ensaios elétricos em cabos e peças antes da instalação'},
+  {l:'Instalação elétrica',h:'Verificar cabeamento sem risco de corte, tensão correta, integridade dos elementos'},
+  {l:'Validação elétrica',h:'Testes de movimentação com validação de todos os itens elétricos'}
+];
+var monItems=[
+  {l:'Apertos',h:'Verificar apertos em todos os elementos fixadores do equipamento'},
+  {l:'Ensaios de movimentação',h:'Graus de liberdade e movimentos compatíveis com o projeto'},
+  {l:'Controle de documentos',h:'Registro documental da montagem para rastreabilidade'},
+  {l:'Manual',h:'Inclusão do manual de operações no produto'},
+  {l:'Identificação visual (adesivos)',h:'Adesivos de marca, segurança e placas de número serial conforme projeto'},
+  {l:'Embalagem',h:'Embalagem adequada para transporte sem danos'},
+  {l:'Registro',h:'Descrição de todas as peças, identificações visuais e documentos'},
+  {l:'Validação final',h:'Todos os itens do check-list em conformidade — liberar produto'}
+];
+function buildCheck(items,id){
+  var c=document.getElementById(id);
+  items.forEach(function(item,i){
+    var d=document.createElement('div');
+    d.className='check-row';
+    d.title=item.h;
+    d.innerHTML='<span class="check-label">'+item.l+'<br><small style="color:#9a9990;font-size:11px">'+item.h+'</small></span>'+
+    '<div class="check-group">'+
+    '<label class="check-opt"><input type="radio" name="c'+id+i+'" value="C"> <span style="color:#085041">Conforme</span></label>'+
+    '<label class="check-opt"><input type="radio" name="c'+id+i+'" value="N"> <span style="color:#791F1F">Não conforme</span></label>'+
+    '</div>'+
+    '<div class="check-date"><input type="date" title="Data"><input type="text" placeholder="Responsável"></div>';
+    c.appendChild(d);
+  });
+}
+buildCheck(mecItems,'mec-items');
+buildCheck(eleItems,'ele-items');
+buildCheck(monItems,'mon-items');
+
+var rProd=[
+  {e:'Barreira de importação',p:0.60,i:0.20,s:'Aceitar'},
+  {e:'Manutenções distantes',p:0.60,i:0.60,s:'Transferir'},
+  {e:'Tecnologias de novos aparelhos clínicos',p:0.30,i:0.20,s:'Explorar'},
+  {e:'Trabalhos realizados com universidade',p:0.10,i:0.10,s:'Aceitar'},
+  {e:'Tecnologia embarcada com telecomunicações',p:0.10,i:0.20,s:'Transferir'},
+  {e:'Atendimento de requisitos e especificações',p:0.30,i:0.50,s:'Melhorar'},
+  {e:'Tecnologias importadas',p:0.30,i:0.40,s:'Explorar'},
+  {e:'Desempenho e confiabilidade',p:0.30,i:0.40,s:'Melhorar'},
+  {e:'Qualidade',p:0.30,i:0.50,s:'Explorar'}
+];
+var rProc=[
+  {e:'Desenvolvimento de fornecedores para importação',p:0.50,i:0.20,s:'Explorar'},
+  {e:'Excesso de burocracia e controle',p:0.60,i:0.10,s:'Aceitar'},
+  {e:'Vendas pela internet',p:0.40,i:0.50,s:'Aceitar'},
+  {e:'Risco de controle financeiro',p:0.20,i:0.10,s:'Explorar'},
+  {e:'Subcontratados e fornecedores',p:0.20,i:0.60,s:'Transferir'},
+  {e:'Risco de acidentes do trabalho',p:0.20,i:0.50,s:'Melhorar'},
+  {e:'Manutenções distantes',p:0.10,i:0.60,s:'Transferir'}
+];
+var bmap={Aceitar:'badge-gray',Explorar:'badge-blue',Transferir:'badge-amber',Melhorar:'badge-green'};
+function buildRisk(items,id){
+  var c=document.getElementById(id);
+  var h=document.createElement('div');
+  h.className='risk-row header';
+  h.innerHTML='<span>Evento de risco</span><span>Probabilidade</span><span>Impacto</span><span>P × I</span><span>Estratégia</span>';
+  c.appendChild(h);
+  items.forEach(function(r){
+    var pxi=(r.p*r.i).toFixed(2);
+    var cls=parseFloat(pxi)>=0.25?'high':parseFloat(pxi)>=0.10?'mid':'low';
+    var d=document.createElement('div');
+    d.className='risk-row';
+    d.innerHTML='<span style="font-size:12px">'+r.e+'</span>'+
+    '<input value="'+r.p+'" style="text-align:center">'+
+    '<input value="'+r.i+'" style="text-align:center">'+
+    '<span class="pxi '+cls+'">'+pxi+'</span>'+
+    '<span class="badge '+(bmap[r.s]||'badge-gray')+'">'+r.s+'</span>';
+    c.appendChild(d);
+  });
+}
+buildRisk(rProd,'risk-produto');
+buildRisk(rProc,'risk-processo');
+</script>
+</body>
+</html>
